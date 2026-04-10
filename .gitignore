@@ -1,0 +1,5 @@
+node_modules/
+dist/
+dados_aeronaves.json
+dados_funcionarios.json
+relatorio_*.txt

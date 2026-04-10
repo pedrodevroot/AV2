@@ -37,11 +37,13 @@ Na primeira execução, um usuário administrador é criado automaticamente:
 
 ## 🗂️ Estrutura do projeto
 
+```
 src/
 ├── enums/          # Enumerações do sistema
 ├── models/         # Classes de domínio
 ├── services/       # Serviços (CLI, Autenticação, Persistência, Relatório)
 └── index.ts        # Ponto de entrada
+```
 
 ## ⚙️ Funcionalidades
 

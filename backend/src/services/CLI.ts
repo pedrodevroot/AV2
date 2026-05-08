@@ -26,8 +26,8 @@ const pergunta = (texto: string): Promise<string> => {
 let aeronaves: Aeronave[] = [];
 let funcionarios: Funcionario[] = [];
 
-const ARQUIVO_AERONAVES = "dados_aeronaves.json";
-const ARQUIVO_FUNCIONARIOS = "dados_funcionarios.json";
+const ARQUIVO_AERONAVES = "data/dados_aeronaves.json";
+const ARQUIVO_FUNCIONARIOS = "data/dados_funcionarios.json";
 
 async function iniciarEtapa(): Promise<void> {
   if (!Autenticacao.temPermissao(NivelPermissao.ENGENHEIRO)) return;
@@ -62,7 +62,6 @@ async function finalizarEtapa(): Promise<void> {
   const opc = parseInt(await pergunta(`Escolha a etapa: `)) - 1;
   if (opc < 0 || opc >= aeronave.etapas.length) { console.log(`\nOpção inválida.`); return; }
 
-//   Verifica se a etapa anterior foi concluída
   if (opc > 0 && aeronave.etapas[opc - 1]!.status !== "CONCLUIDA") {
     console.log(`\nA etapa anterior ainda não foi concluída!`);
     return;
@@ -140,6 +139,8 @@ async function gerarRelatorio(): Promise<void> {
 }
 
 async function listarFuncionariosEtapa(): Promise<void> {
+  if (!Autenticacao.temPermissao(NivelPermissao.ENGENHEIRO)) return;
+
   const codigo = await pergunta(`Código da aeronave: `);
   const aeronave = aeronaves.find(a => a.codigo === codigo);
   if (!aeronave) { console.log(`\nAeronave não encontrada.`); return; }
@@ -155,7 +156,6 @@ async function listarFuncionariosEtapa(): Promise<void> {
   aeronave.etapas[opc]!.listarFuncionarios();
 }
 
-// Carregar dados ao iniciar
 function carregarDados(): void {
   const dadosAeronaves = Persistencia.carregar(ARQUIVO_AERONAVES) as any[];
   if (dadosAeronaves) {
@@ -184,7 +184,6 @@ function carregarDados(): void {
   }
 }
 
-// Salvar dados
 function salvarDados(): void {
   Persistencia.salvar(ARQUIVO_AERONAVES, aeronaves.map(a => ({
     codigo: a.codigo,
@@ -228,7 +227,6 @@ function salvarDados(): void {
   })));
 }
 
-// Menu principal
 async function menuPrincipal(): Promise<void> {
   console.log(`\n===== AEROCODE =====`);
   console.log(`1. Login`);
@@ -250,7 +248,6 @@ async function menuPrincipal(): Promise<void> {
   await menuPrincipal();
 }
 
-// Menu login
 async function menuLogado(): Promise<void> {
   console.log(`\n===== MENU PRINCIPAL =====`);
   console.log(`1. Gerenciar Aeronaves`);
@@ -268,7 +265,6 @@ async function menuLogado(): Promise<void> {
   await menuLogado();
 }
 
-// Menu aeronaves
 async function menuAeronaves(): Promise<void> {
   console.log(`\n===== AERONAVES =====`);
   console.log(`1. Cadastrar aeronave`);
@@ -302,7 +298,7 @@ async function menuAeronaves(): Promise<void> {
 }
 
 async function cadastrarAeronave(): Promise<void> {
-  if (!Autenticacao.temPermissao(NivelPermissao.ENGENHEIRO)) return;
+  if (!Autenticacao.temPermissao(NivelPermissao.ADMINISTRADOR)) return;
 
   const codigo = await pergunta(`Código: `);
   const jaExiste = aeronaves.some(a => a.codigo === codigo);
@@ -332,6 +328,8 @@ async function cadastrarAeronave(): Promise<void> {
 }
 
 function listarAeronaves(): void {
+  if (!Autenticacao.temPermissao(NivelPermissao.OPERADOR)) return;
+
   if (aeronaves.length === 0) {
     console.log(`\nNenhuma aeronave cadastrada.`);
     return;
@@ -386,7 +384,6 @@ async function adicionarTeste(): Promise<void> {
   aeronave.adicionarTeste(new Teste(tipo, resultado));
 }
 
-// Menu funcionários
 async function menuFuncionarios(): Promise<void> {
   console.log(`\n===== FUNCIONÁRIOS =====`);
   console.log(`1. Cadastrar funcionário`);
@@ -424,6 +421,8 @@ async function cadastrarFuncionario(): Promise<void> {
 }
 
 function listarFuncionarios(): void {
+  if (!Autenticacao.temPermissao(NivelPermissao.ADMINISTRADOR)) return;
+
   if (funcionarios.length === 0) {
     console.log(`\nNenhum funcionário cadastrado.`);
     return;
@@ -433,7 +432,6 @@ function listarFuncionarios(): void {
 
 carregarDados();
 
-// Cria admin padrão se não houver funcionários
 if (funcionarios.length === 0) {
   funcionarios.push(new Funcionario(
     "1", "Administrador", "00000000000",

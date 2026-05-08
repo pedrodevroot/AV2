@@ -93,7 +93,7 @@ export class Relatorio {
 
   salvar(): void {
     const conteudo = this.gerar();
-    const nomeArquivo = `relatorio_${this._aeronave.codigo}_${Date.now()}.txt`;
+    const nomeArquivo = `data/relatorio_${this._aeronave.codigo}_${Date.now()}.txt`;
 
     try {
       fs.writeFileSync(nomeArquivo, conteudo, "utf-8");
